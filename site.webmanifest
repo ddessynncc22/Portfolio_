@@ -1,0 +1,21 @@
+{
+  "name": "Aditya The Developer",
+  "short_name": "Aditya",
+  "description": "Portfolio of Aditya, a full-stack web developer specializing in PHP, React, Vue.js, and AI integration.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050a0e",
+  "theme_color": "#050a0e",
+  "icons": [
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
