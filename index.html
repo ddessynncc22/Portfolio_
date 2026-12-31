@@ -639,7 +639,7 @@ async function closeAndLower(b){
   }, E.inOutQuad);
   // little landing bounce
   await tween(.2, t=>{ b.g.position.y=b.homeP.y+Math.sin(t*Math.PI)*(1-t)*5; }, t=>t);
-  b.g.position.copy(b.homeP);
+  b.g.position.copy(b.homeP); b.g.quaternion.copy(b.homeQ);
   castShadows(b,true);
   state.held=null;
   const topY=V.railY-TROLLEY_DROP, L0=topY-attachPoint(b).y-SPREADER_H;
@@ -647,7 +647,7 @@ async function closeAndLower(b){
   await tween(.3, t=>{ state.cableLen=L0+(118-L0)*t; }, E.outQuad);
 }
 async function handle(b){
-  if(state.open===b){ await closeAndLower(b); state.open=null; return; }
+  if(state.open===b){ state.open=null; await closeAndLower(b); return; } // clear first: the frame loop straightens whatever is open
   if(state.open){ const o=state.open; state.open=null; await closeAndLower(o); }
   await pickUp(b); state.open=b;
 }
