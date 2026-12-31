@@ -56,6 +56,17 @@ a{color:inherit;text-decoration:none}
 .pill{transition:opacity .25s ease}.pill.away{opacity:0!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+/* cursor: the star is the exact pointer, the crane hook swings under it */
+html.cur,html.cur *{cursor:none!important}
+#cur{position:fixed;left:-30px;top:-14px;width:60px;height:90px;z-index:20;pointer-events:none;opacity:0;transition:opacity .15s;overflow:visible}
+#cur.on{opacity:1}
+#cur .star{fill:#fff;stroke:#090B18;stroke-width:1.2;transform-origin:30px 14px;transition:transform .2s cubic-bezier(.22,1,.36,1),fill .2s}
+#cur .lift{transition:transform .22s cubic-bezier(.22,1,.36,1)}
+#cur.hot .star{fill:#FFC24D;transform:scale(1.45) rotate(45deg)}
+#cur.hot .lift{transform:translateY(-7px)}
+#cur.down .star{transform:scale(.9) rotate(90deg)}
+#cur.down .lift{transform:translateY(-13px)}
+
 /* entrance guard */
 html.js .rv{opacity:0}
 html.ready .rv{opacity:1}
@@ -91,12 +102,23 @@ a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
   </div>
 </main>
 
+<svg id="cur" viewBox="0 0 60 90" aria-hidden="true">
+  <g id="swing" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g class="lift">
+      <path d="M30 20V44" stroke="#090B18" stroke-width="4"/><path d="M30 20V44" stroke="#D9D6D0" stroke-width="1.8"/>
+      <rect x="23" y="42" width="14" height="9" rx="2.5" fill="#E4E1DC" stroke="#090B18" stroke-width="1.2"/>
+      <path d="M30 52v5a7 7 0 1 1-7 7" stroke="#090B18" stroke-width="6.4"/><path d="M30 52v5a7 7 0 1 1-7 7" stroke="#E0A93B" stroke-width="3.8"/>
+    </g>
+  </g>
+  <path class="star" d="M30 4l2.4 7.6L40 14l-7.6 2.4L30 24l-2.4-7.6L20 14l7.6-2.4z"/>
+</svg>
+
 <script>
 /* night sky: small stars drift down and twinkle, a shooting star crosses now and then */
 (()=>{
   const cv=document.getElementById('stars'), x=cv.getContext('2d');
   const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w,h,stars=[],shots=[],last=0,next=900;
+  let w,h,stars=[],shots=[],dust=[],px=0,py=0,last=0,next=900;
   const rnd=(a,b)=>a+Math.random()*(b-a);
   function size(){
     const d=Math.min(devicePixelRatio||1,2); w=innerWidth; h=innerHeight;
@@ -123,11 +145,52 @@ a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
       x.globalAlpha=Math.sin(Math.PI*s.t/s.life); x.strokeStyle=g; x.lineWidth=2;
       x.beginPath(); x.moveTo(hx,hy); x.lineTo(tx,ty); x.stroke();
     }
+    dust=dust.filter(d=>(d.t+=dt)<d.life);
+    for(const d of dust){
+      d.vy+=60*dt; d.x+=d.vx*dt; d.y+=d.vy*dt;
+      x.globalAlpha=1-d.t/d.life; x.fillStyle=d.c;
+      x.beginPath(); x.arc(d.x,d.y,d.r,0,6.3); x.fill();
+    }
     x.globalAlpha=1;
   }
   function loop(now){ draw(now,Math.min(.05,(now-last)/1000)); last=now; requestAnimationFrame(loop); }
   size(); addEventListener('resize',size);
-  if(!still) requestAnimationFrame(loop);
+  if(!still){
+    requestAnimationFrame(loop);
+    addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse' || Math.hypot(e.clientX-px,e.clientY-py)<14) return;
+      px=e.clientX; py=e.clientY;
+      if(dust.length<90) dust.push({x:px+rnd(-4,4),y:py+rnd(-4,4),vx:rnd(-18,18),vy:rnd(-10,20),r:rnd(.8,2),t:0,life:rnd(.6,1.2),c:Math.random()<.4?'#FFC24D':'#E6ECFF'});
+    },{passive:true});
+  }
+})();
+
+/* cursor: mouse only; touch screens and reduced motion keep the normal one */
+(()=>{
+  if(!matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cur=document.getElementById('cur'), swing=document.getElementById('swing'), root=document.documentElement;
+  let x=0,y=0,lx=0,a=0,v=0,last=0;
+  const hide=()=>{ cur.classList.remove('on','down'); root.classList.remove('cur'); };
+  addEventListener('pointermove',e=>{
+    if(e.pointerType!=='mouse'){ hide(); return; }
+    x=e.clientX; y=e.clientY;
+    if(!cur.classList.contains('on')){ lx=x; cur.classList.add('on'); root.classList.add('cur'); }
+    // the 3D scene marks a container under the pointer by setting its canvas cursor
+    const t=e.target; cur.classList.toggle('hot', !!t.closest?.('a,button') || (t.id==='gl' && t.style.cursor==='pointer'));
+    cur.style.transform=`translate(${x}px,${y}px)`;
+  },{passive:true});
+  addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse') cur.classList.add('down'); });
+  addEventListener('pointerup',()=>cur.classList.remove('down'));
+  addEventListener('blur',()=>cur.classList.remove('down'));
+  root.addEventListener('pointerleave',hide);
+  // pendulum: sideways movement pushes the hook, gravity brings it back
+  requestAnimationFrame(function tick(now){
+    const dt=Math.min(.032,(now-last)/1000); last=now;
+    v+=(-90*a-5*v)*dt+(x-lx)*.035; lx=x;
+    a=Math.max(-1.1,Math.min(1.1,a+v*dt));
+    swing.setAttribute('transform',`rotate(${(a*57.3).toFixed(2)} 30 14)`);
+    requestAnimationFrame(tick);
+  });
 })();
 </script>
 
