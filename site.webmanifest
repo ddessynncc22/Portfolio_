@@ -1,11 +1,11 @@
 {
-  "name": "Aditya The Developer",
+  "name": "Aditya Gajmer",
   "short_name": "Aditya",
-  "description": "Portfolio of Aditya, a full-stack web developer specializing in PHP, React, Vue.js, and AI integration.",
+  "description": "Aditya Gajmer is a full-stack developer in Nepal who builds POS systems, SaaS and business websites with PHP, Laravel, React, Vue and Node.js.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050a0e",
-  "theme_color": "#050a0e",
+  "background_color": "#070814",
+  "theme_color": "#070814",
   "icons": [
     {
       "src": "/favicon-32x32.png",
