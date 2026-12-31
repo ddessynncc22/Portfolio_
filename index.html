@@ -132,7 +132,7 @@ a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:6px}
     <h2>Stack</h2>
     <p>PHP, Laravel, React, Vue, TypeScript, Next.js, Node.js, PostgreSQL, MongoDB and Tailwind CSS.</p>
     <h2>Contact</h2>
-    <p>Got a project? Email <a href="mailto:inquiry@adityagajmer.com.np" tabindex="-1">inquiry@adityagajmer.com.np</a>, reply within 24 hours. <a href="https://github.com/agaj10/" tabindex="-1">GitHub</a></p>
+    <p>Got a project? Email <!--email_off--><a href="mailto:inquiry@adityagajmer.com.np" tabindex="-1">inquiry@adityagajmer.com.np</a><!--/email_off-->, reply within 24 hours. <a href="https://github.com/agaj10/" tabindex="-1">GitHub</a></p>
   </div>
   <div class="sr" id="menu">
     <!-- keyboard / screen reader access to the containers -->
@@ -250,27 +250,29 @@ const EMAIL='inquiry@adityagajmer.com.np', SUBJECT=encodeURIComponent('Project i
 const MAIL_LINK = matchMedia('(pointer: coarse)').matches
   ? `mailto:${EMAIL}?subject=${SUBJECT}`
   : `https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&su=${SUBJECT}`;
+// pos/rot are solved so neighbours touch without cutting into each other and everything
+// rests on top of the giant word. Moving one box means re-checking the ones around it.
 const CONTAINERS = [
   { id:'cafe', label:['CAFE','OS'], color:C.ivory, ink:C.navy, size:'std',
-    pos:[352,575,34], rot:[.22,-.52,.27],
+    pos:[220.5,631,20], rot:[.18,-.4,.2],
     card:{eb:'Live', h:'Cafe <em>OS</em>', p:'Runs a café or restaurant: order flow, table management and kitchen sync.', chips:['MongoDB','Express.js','React','Node.js']} },
   { id:'work', label:['JEWELLERY','POS'], color:C.blue, ink:'#FFFFFF', size:'hero',
-    pos:[676,620,0], rot:[.14,.06,0],
+    pos:[580,602,0], rot:[.14,.06,0],
     card:{eb:'Live', h:'Jewellery <em>POS</em>', p:'Point of sale for jewellery businesses in Nepal: inventory, billing and gold-rate tracking.', chips:['MongoDB','Express.js','React','Node.js'], links:[['Open it ↗','https://jewellery.adityagajmer.com.np/']]} },
   { id:'about', label:['ABOUT','ME'], color:C.mustard, ink:'#FFFFFF', size:'cube',
-    pos:[560,500,-6], rot:[.16,.2,0],
+    pos:[452.2,475.7,25.5], rot:[.14,.18,0],
     card:{eb:'About me', h:'Hi, I’m <em>Aditya.</em>', p:'A full-stack developer building POS systems, SaaS and AI integrations.', chips:['3+ years','24+ projects','18+ clients']} },
   { id:'clients', label:['CLIENT','WORK'], color:C.sky, ink:'#FFFFFF', size:'cube',
-    pos:[556,410,-14], rot:[.18,.14,0],
+    pos:[448.9,378.9,37.7], rot:[.14,.1,0],
     card:{eb:'Client work', h:'Website &amp; <em>management</em>', chips:['Glory Unisex Salon','Global Looks Salon']} },
   { id:'hello', label:['SAY','HELLO'], color:C.sky, ink:'#FFFFFF', size:'std',
-    pos:[792,474,-40], rot:[.24,-.2,-.4],
+    pos:[667.3,427.1,19.3], rot:[.14,.06,-.38],
     card:{eb:'Contact', h:'Got a <em>project?</em>', p:'Tell me about it. I reply within 24 hours.', links:[[EMAIL,MAIL_LINK],['GitHub ↗','https://github.com/agaj10/']]} },
   { id:'inventory', label:['INVENTORY'], pad:.17, color:C.blue, ink:'#FFFFFF', size:'std',
-    pos:[1000,592,28], rot:[.22,-.4,-.4],
+    pos:[942,588,10], rot:[.14,-.12,-.42],
     card:{eb:'In development', h:'Inventory <em>management</em>', p:'Stock and warehouse control with low-stock alerts across several locations.', chips:['React','Nest.js','PostgreSQL']} },
   { id:'stack', label:['MY STACK'], color:C.mustard, ink:'#FFFFFF', size:'std',
-    pos:[1196,616,120], rot:[.2,-.28,-.32],
+    pos:[1213.5,592,30], rot:[.14,-.12,-.32],
     card:{eb:'Stack', h:'What I <em>use.</em>', chips:['PHP / Laravel','React','Vue','TypeScript','Next.js','Node.js','PostgreSQL','MongoDB','Tailwind CSS']} },
 ];
 const SIZES = { std:{L:252,H:104,D:104}, hero:{L:430,H:158,D:140}, cube:{L:142,H:96,D:112} };
@@ -465,8 +467,8 @@ function layout(){
   if(!V.portrait){
     V.k=kL; V.tx=(vw-1440*V.k)/2; V.ty=vh-900*V.k;
   }else{
-    // narrow screens: a tighter pile, bigger, resting on the word like the mockup
-    V.k=vw/1130; V.tx=vw/2-768*V.k; V.ty=V.wordTop-716*V.k;
+    // narrow screens: the pile fills the width (it spans x 76-1363), resting on the word
+    V.k=vw/1320; V.tx=vw/2-720*V.k; V.ty=V.wordTop-716*V.k;
   }
   const k=V.k;
   root.style.setProperty('--k', k+'px');
@@ -507,7 +509,7 @@ function layout(){
     // keep the open container tall enough for its card on short screens
     const bodyH=Math.max(218*k, Math.min(186, vh*.42))/k;
     V.fitH=bodyH; V.fitW=bodyH*2.5;
-    V.target.set(c.x, V.railY-48*Math.min(1,bodyH/218)-bodyH/2, 200); // in front of the pile, so no box pokes through its floor
+    V.target.set(c.x, V.railY-48*Math.min(1,bodyH/218)-bodyH/2, 82+bodyH*.585); // far enough forward that even the deepest box (a cube) clears the pile
   }else{
     const gapTop=V.railY-40, gapBot=pileTop+30;
     V.target.set(c.x, (gapTop+gapBot)/2+10, 70);
@@ -617,12 +619,13 @@ async function pickUp(b){
 /* containers resting on others settle down when their support is lifted,
    and ride back up when it returns */
 const SUPPORTS = {
-  about:[['clients',{dy:90}]],
-  work:[['about',{dy:194}],['clients',{dy:194}],['hello',{dy:126,drz:.3,drx:-.05}]],
+  about:[['clients',{pos:[449.1,475.5,23.7]}]],
+  work:[['about',{pos:[446.2,630.7,25.5]}],['clients',{pos:[442.9,533.9,37.7]}],['hello',{pos:[661.3,582.1,19.3]}]],
+  inventory:[['stack',{pos:[1213.5,627,30], rot:[.14,-.12,0]}]],
 };
 function poseOf(d,o){
-  const p=d.homeP.clone(); p.y-=o.dy;
-  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(d.rot[0]+(o.drx||0), d.rot[1], d.rot[2]+(o.drz||0),'XYZ'));
+  const p=new THREE.Vector3(o.pos[0],-o.pos[1],o.pos[2]);
+  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(...(o.rot||d.rot),'XYZ'));
   return {p,q};
 }
 function settleDependents(b){
